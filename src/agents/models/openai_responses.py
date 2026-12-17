@@ -818,8 +818,9 @@ class OpenAIResponsesModel(Model):
                                     trace_include_sensitive_data=tracing.include_data(),
                                 )
                         yield chunk
-                        if yielded_terminal_event:
-                            # A later transport read could mask the provider's terminal outcome.
+                        if terminal_failure_error is not None:
+                            # Close explicitly rather than advancing a failed stream: transport
+                            # teardown during iteration must not replace the provider's error.
                             break
                 except asyncio.CancelledError:
                     close_stream_in_background = True
