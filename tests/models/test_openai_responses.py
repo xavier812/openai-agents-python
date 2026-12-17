@@ -1017,7 +1017,8 @@ async def test_stream_response_ignores_streaming_context_exit_failure_after_term
 
         async def __anext__(self):
             if self._yielded:
-                raise StopAsyncIteration
+                # A transport read after the terminal event can fail independently of cleanup.
+                raise RuntimeError("unexpected read after terminal event")
             self._yielded = True
             if event_type == "error":
                 return ResponseErrorEvent(
